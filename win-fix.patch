@@ -1,0 +1,53 @@
+Fix `spawnSync npx.cmd EINVAL` on Windows
+
+Node >= 20.12 / 21.7 / all later releases refuse to spawn a .cmd or .bat file
+from child_process.spawn/spawnSync/execFile without a shell (CVE-2024-27980
+hardening), throwing EINVAL synchronously. `npx.cmd` is exactly such a shim, so
+`npm run compile` died on Windows before TypeScript ever ran.
+
+Invoke the compiler with the current Node binary instead of a shell shim. This
+removes the shell/quoting surface entirely and works on every platform.
+
+--- a/scripts/package.mjs
++++ b/scripts/package.mjs
+@@ -9,6 +9,7 @@
+  */
+ import { execFileSync } from 'node:child_process';
+ import { mkdirSync, existsSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ import { dirname, join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+@@ -25,7 +26,11 @@
+     process.stdout.write('  (skipped)\n');
+     return;
+   }
+-  execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['tsc', '-p', '.'], {
++  // Spawn the compiler with the current Node binary instead of going through npx.
++  // Since Node 20.12/21.7 spawning a .cmd shim without a shell throws EINVAL on
++  // Windows (CVE-2024-27980), which broke `npm run compile` there.
++  const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
++  execFileSync(process.execPath, [tsc, '-p', '.'], {
+     cwd: root,
+     stdio: 'inherit'
+   });
+--- a/test/setup/buildWorker.ts
++++ b/test/setup/buildWorker.ts
+@@ -11,6 +11,7 @@
+  */
+ import { execFileSync } from 'node:child_process';
+ import { existsSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ import { dirname, join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+@@ -23,7 +24,8 @@
+   }
+   process.stdout.write('\n[setup] out/scripting/scriptRuntime.js missing - compiling the script worker\n');
+   try {
+-    execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['tsc', '-p', '.'], {
++    const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
++    execFileSync(process.execPath, [tsc, '-p', '.'], {
+       cwd: root,
+       stdio: 'inherit'
+     });
