@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="ElyApiClient">
+  <!-- Browser favicon: the titlebar brand mark, scaled up from 24 to 32 for tab legibility.
+       The thin 24px strokes blur at 16x16, so the geometry is enlarged rather than padded. -->
+  <rect width="32" height="32" rx="7" fill="#f97316"/>
+  <g transform="translate(4.4 4.4) scale(0.9667)" fill="none" stroke="#ffffff"
+     stroke-width="2.4" stroke-linecap="round">
+    <path d="M4 6.5h16M4 12h10M4 17.5h6"/>
+    <circle cx="18.5" cy="16.5" r="3.2" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>
