@@ -115,14 +115,21 @@ describe('vsix packaging', () => {
     // The tab icon is easy to lose: the file has to exist, the template has to point at a
     // placeholder (a hardcoded path breaks under the webview's asWebviewUri rewriting), and every
     // renderer of the template has to fill that placeholder in.
-    expect(existsSync(join(root, 'media/icons/favicon.svg')), 'media/icons/favicon.svg is missing').toBe(true);
-    const template = readFileSync(join(root, 'media/webview/index.html'), 'utf8');
-    expect(template).toContain('<link rel="icon" href="{{faviconUri}}"');
-    for (const renderer of ['src/providers/ApiPanelProvider.ts', 'scripts/ui-harness.mjs']) {
-      const source = readFileSync(join(root, renderer), 'utf8');
-      // The renderers use a regex (`/\{\{faviconUri\}\}/g`), so match the name, not the braces.
-      expect(source, `${renderer} does not fill faviconUri`).toContain('faviconUri');
-      expect(source, `${renderer} does not point at the shipped icon`).toMatch(/favicon\.svg/);
+    // SVG alone is not enough: several Chromium builds decline to paint an SVG-only tab icon,
+    // which shows up as the default globe. Ship raster sizes too and declare all of them.
+    for (const file of ["favicon.svg", "favicon-32.png", "favicon-16.png"]) {
+      expect(existsSync(join(root, "media/icons", file)), `media/icons/${file} is missing`).toBe(true);
+    }
+    const template = readFileSync(join(root, "media/webview/index.html"), "utf8");
+    for (const placeholder of ["{{faviconUri}}", "{{favicon32Uri}}", "{{favicon16Uri}}"]) {
+      expect(template, `index.html does not link ${placeholder}`).toContain(placeholder);
+    }
+    for (const renderer of ["src/providers/ApiPanelProvider.ts", "scripts/ui-harness.mjs"]) {
+      const source = readFileSync(join(root, renderer), "utf8");
+      for (const name of ["faviconUri", "favicon32Uri", "favicon16Uri"]) {
+        expect(source, `${renderer} does not fill ${name}`).toContain(name);
+      }
+      expect(source, `${renderer} does not point at the shipped icons`).toMatch(/favicon\.svg/);
     }
   });
 });

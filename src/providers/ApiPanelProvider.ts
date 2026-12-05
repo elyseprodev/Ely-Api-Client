@@ -174,6 +174,8 @@ export class ApiPanelProvider implements vscode.Disposable {
       .replace(/\{\{nonce\}\}/g, nonce)
       .replace(/\{\{styleUri\}\}/g, toUri(['media', 'styles', 'main.css']))
       .replace(/\{\{faviconUri\}\}/g, toUri(['media', 'icons', 'favicon.svg']))
+      .replace(/\{\{favicon32Uri\}\}/g, toUri(['media', 'icons', 'favicon-32.png']))
+      .replace(/\{\{favicon16Uri\}\}/g, toUri(['media', 'icons', 'favicon-16.png']))
       .replace('{{scripts}}', scripts);
   }
 

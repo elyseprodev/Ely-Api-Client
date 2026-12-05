@@ -209,6 +209,8 @@ const server = createServer(async (req, res) => {
         .replace('data-vscode-theme', 'data-vscode-theme')
         .replace(/\{\{styleUri\}\}/g, '/media/styles/main.css')
         .replace(/\{\{faviconUri\}\}/g, '/media/icons/favicon.svg')
+        .replace(/\{\{favicon32Uri\}\}/g, '/media/icons/favicon-32.png')
+        .replace(/\{\{favicon16Uri\}\}/g, '/media/icons/favicon-16.png')
         .replace(
           /\{\{scripts\}\}/g,
           ['core', 'json', 'components', 'app']
@@ -220,11 +222,12 @@ const server = createServer(async (req, res) => {
       return;
     }
     if (url.pathname === '/favicon.ico') {
-      // Browsers ask for /favicon.ico regardless of the declared <link rel="icon">. Serving the
-      // SVG here keeps the tab icon correct and keeps the console free of 404 noise.
+      // Browsers ask for /favicon.ico regardless of the declared <link rel="icon">, and some
+      // Chromium builds will not paint an SVG-only tab icon. Answering with a real PNG covers
+      // both, and keeps the console free of 404 noise.
       res
-        .writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' })
-        .end(await readFile(join(root, 'media', 'icons', 'favicon.svg')));
+        .writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' })
+        .end(await readFile(join(root, 'media', 'icons', 'favicon-32.png')));
       return;
     }
     if (url.pathname.startsWith('/media/')) {
