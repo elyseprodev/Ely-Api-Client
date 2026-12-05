@@ -208,6 +208,7 @@ const server = createServer(async (req, res) => {
         .replace("connect-src 'none'", "connect-src 'self'")
         .replace('data-vscode-theme', 'data-vscode-theme')
         .replace(/\{\{styleUri\}\}/g, '/media/styles/main.css')
+        .replace(/\{\{faviconUri\}\}/g, '/media/icons/favicon.svg')
         .replace(
           /\{\{scripts\}\}/g,
           ['core', 'json', 'components', 'app']
@@ -216,6 +217,14 @@ const server = createServer(async (req, res) => {
         )
         .replace('<head>', '<head>\n    <script>window.__ELY_HARNESS__ = true;</script>');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(html);
+      return;
+    }
+    if (url.pathname === '/favicon.ico') {
+      // Browsers ask for /favicon.ico regardless of the declared <link rel="icon">. Serving the
+      // SVG here keeps the tab icon correct and keeps the console free of 404 noise.
+      res
+        .writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' })
+        .end(await readFile(join(root, 'media', 'icons', 'favicon.svg')));
       return;
     }
     if (url.pathname.startsWith('/media/')) {

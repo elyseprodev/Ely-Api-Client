@@ -110,4 +110,19 @@ describe('vsix packaging', () => {
     const scripts = readdirSync(join(root, 'media', 'scripts'));
     expect(scripts.length).toBeGreaterThanOrEqual(4);
   });
+
+  it('ships a favicon and references it through a placeholder', () => {
+    // The tab icon is easy to lose: the file has to exist, the template has to point at a
+    // placeholder (a hardcoded path breaks under the webview's asWebviewUri rewriting), and every
+    // renderer of the template has to fill that placeholder in.
+    expect(existsSync(join(root, 'media/icons/favicon.svg')), 'media/icons/favicon.svg is missing').toBe(true);
+    const template = readFileSync(join(root, 'media/webview/index.html'), 'utf8');
+    expect(template).toContain('<link rel="icon" href="{{faviconUri}}"');
+    for (const renderer of ['src/providers/ApiPanelProvider.ts', 'scripts/ui-harness.mjs']) {
+      const source = readFileSync(join(root, renderer), 'utf8');
+      // The renderers use a regex (`/\{\{faviconUri\}\}/g`), so match the name, not the braces.
+      expect(source, `${renderer} does not fill faviconUri`).toContain('faviconUri');
+      expect(source, `${renderer} does not point at the shipped icon`).toMatch(/favicon\.svg/);
+    }
+  });
 });
