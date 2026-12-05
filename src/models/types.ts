@@ -300,6 +300,7 @@ export interface HttpErrorDetails {
     | 'too-large'
     | 'too-many-redirects'
     | 'file'
+    | 'auth'
     | 'unknown';
   message: string;
   code?: string;

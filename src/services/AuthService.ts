@@ -164,7 +164,7 @@ export class AuthService {
     }
     if (!config.tokenUrl) {
       throw new HttpRequestError({
-        kind: 'invalid-url',
+        kind: 'auth',
         message: 'OAuth 2.0 token URL is not configured.',
         hint: 'Open the Authorization tab and fill in the token URL.'
       });

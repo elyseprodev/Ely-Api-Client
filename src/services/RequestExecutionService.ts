@@ -209,7 +209,7 @@ export class RequestExecutionService {
     try {
       validateHeaders(finalHeaders.map((header) => ({ ...header, id: header.key, enabled: true, key: header.key, value: header.value })));
     } catch (error) {
-      return { requestId: request.id, error: { kind: 'invalid-url', message: (error as Error).message }, resolved: resolvedEcho, durationMs: Date.now() - started };
+      return { requestId: request.id, error: { kind: 'unknown', message: (error as Error).message }, resolved: resolvedEcho, durationMs: Date.now() - started };
     }
 
     // 5. Send

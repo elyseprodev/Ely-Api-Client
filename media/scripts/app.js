@@ -1601,6 +1601,26 @@
     renderResponseView(doc);
   }
 
+  // Short, human-readable label for the status line. The verbose machine kind is still
+  // available in the error panel, so the status pill does not have to spell `invalid-url`.
+  function errorLabel(kind) {
+    const labels = {
+      'invalid-url': 'invalid URL',
+      'blocked-address': 'blocked destination',
+      timeout: 'timed out',
+      cancelled: 'cancelled',
+      dns: 'host not found',
+      connection: 'connection failed',
+      tls: 'TLS error',
+      'too-large': 'too large',
+      'too-many-redirects': 'too many redirects',
+      'file': 'file error',
+      auth: 'authorization failed',
+      unknown: 'failed'
+    };
+    return labels[kind] || 'failed';
+  }
+
   function renderStatus(doc) {
     const response = doc.response;
     const code = $('#status-code');
@@ -1617,7 +1637,7 @@
     } else {
       code.textContent = 'ERR';
       code.dataset.tone = 'error';
-      text.textContent = doc.error && doc.error.kind ? doc.error.kind : 'Request failed';
+      text.textContent = doc.error && doc.error.kind ? errorLabel(doc.error.kind) : 'Request failed';
       $('#metric-time').textContent = '—';
       $('#metric-size').textContent = '—';
       $('#metric-type').textContent = '—';
@@ -1668,7 +1688,8 @@
       tls: 'TLS / certificate error',
       'too-large': 'Response too large',
       'too-many-redirects': 'Too many redirects',
-      file: 'File error',
+      'file': 'File error',
+      auth: 'Authorization failed',
       unknown: 'Request failed'
     };
     return titles[kind] || 'Request failed';

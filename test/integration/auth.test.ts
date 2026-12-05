@@ -20,7 +20,7 @@ async function send(request: ReturnType<typeof createRequest>) {
   await client.send({ type: 'request:send', requestId: request.id, payload: { request } });
   return (await finished).payload as {
     response?: { status: number; body: string };
-    error?: { kind: string; message: string };
+    error?: { kind: string; message: string; hint?: string };
   };
 }
 
@@ -95,5 +95,26 @@ describe('authorization', () => {
     };
     const result = await send(request);
     expect(result.error).toBeDefined();
+  });
+
+  it('reports a missing OAuth2 token URL as an authorization problem, with a hint', async () => {
+    const request = createRequest({ url: `${api.url}/echo` });
+    request.auth = {
+      type: 'oauth2',
+      oauth2: {
+        grantType: 'client-credentials',
+        tokenUrl: '',
+        clientId: 'x',
+        clientSecret: 'y',
+        scope: '',
+        clientAuth: 'header'
+      }
+    };
+    const result = await send(request);
+    expect(result.error).toBeDefined();
+    // A blank token URL is a misconfiguration on the auth tab, not a malformed request URL.
+    expect(result.error!.kind).toBe('auth');
+    expect(result.error!.message).toMatch(/token URL is not configured/i);
+    expect(result.error!.hint).toMatch(/Authorization tab/i);
   });
 });
